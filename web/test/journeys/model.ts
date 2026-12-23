@@ -127,6 +127,10 @@ function step(context: Context, event: Event): Context | undefined {
       const history = context.history.with(context.at, { page: "argument", rejected: next });
       return { ...context, history };
     }
+    case "ANSWER":
+    case "PICK":
+    case "TOPIC":
+      break;
   }
   if (screen.page !== "problems") return undefined;
   const remembered = marked(context);
