@@ -6,7 +6,9 @@ let failures: string[];
 test.beforeEach(({ page }) => {
   failures = [];
   page.on("console", (message) => {
-    if (message.type() === "error") failures.push(message.text());
+    if (message.type() === "error") {
+      failures.push(message.text());
+    }
   });
   page.on("pageerror", (error) => failures.push(error.message));
 });

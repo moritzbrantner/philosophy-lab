@@ -24,8 +24,12 @@ function routeToNew(from: State, covered: Set<string>): Event[] | undefined {
   const visited = new Set([key(from)]);
   for (const { state, route } of queue) {
     for (const { event, next } of moves(state)) {
-      if (!covered.has(pair(state, event))) return [...route, event];
-      if (visited.has(key(next))) continue;
+      if (!covered.has(pair(state, event))) {
+        return [...route, event];
+      }
+      if (visited.has(key(next))) {
+        continue;
+      }
       visited.add(key(next));
       queue.push({ state: next, route: [...route, event] });
     }
@@ -42,14 +46,18 @@ export function planJourneys(length = 30): { journeys: Event[][]; pairs: Set<str
     const journey: Event[] = [];
     while (journey.length < length) {
       const route = routeToNew(state, pairs);
-      if (!route) break;
+      if (!route) {
+        break;
+      }
       for (const event of route) {
         pairs.add(pair(state, event));
         state = after(state, event);
         journey.push(event);
       }
     }
-    if (journey.length === 0) return { journeys, pairs };
+    if (journey.length === 0) {
+      return { journeys, pairs };
+    }
     journeys.push(journey);
   }
 }

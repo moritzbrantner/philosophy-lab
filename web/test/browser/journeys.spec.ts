@@ -25,7 +25,9 @@ async function act(page: Page, event: Event) {
       return page.getByRole("banner").getByRole("link", { name, exact: true }).click();
     }
     case "PICK":
-      if (await picker(page).isVisible()) return picker(page).selectOption(event.problem);
+      if (await picker(page).isVisible()) {
+        return picker(page).selectOption(event.problem);
+      }
       return page
         .getByRole("navigation", { name: "Problems" })
         .getByRole("button", { name: problems[event.problem].title })

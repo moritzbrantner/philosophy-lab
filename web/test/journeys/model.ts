@@ -64,7 +64,9 @@ export function addressOf(screen: Screen): string {
   if (screen.page === "argument") {
     return `/argument/${screen.rejected.length ? `?rejected=${screen.rejected.join("&rejected=")}` : ""}`;
   }
-  if (!screen.problem) return "/";
+  if (!screen.problem) {
+    return "/";
+  }
   const topic = screen.topic === "all" ? "" : `topic=${screen.topic}&`;
   const answer = screen.answer ? `&choice=${screen.answer}` : "";
   return `/?${topic}exhibit=${screen.problem}${answer}`;
@@ -89,7 +91,9 @@ export function marked(context: Context): Remembered {
 }
 
 function visit(context: Context, screen: Screen): Context {
-  if (addressOf(screen) === addressOf(current(context))) return context;
+  if (addressOf(screen) === addressOf(current(context))) {
+    return context;
+  }
   const history = [...context.history.slice(0, context.at + 1), screen];
   return { ...context, history, at: history.length - 1 };
 }
@@ -99,7 +103,9 @@ function step(context: Context, event: Event): Context | undefined {
   /** Leaving the page forgets earlier answers. The address still holds its own. */
   const go = (at: number): Context | undefined => {
     const next = context.history[at];
-    if (!next) return undefined;
+    if (!next) {
+      return undefined;
+    }
     const remembered = next.page === screen.page ? marked(context) : {};
     return { ...context, at, remembered: next.page === "problems" ? remembered : {} };
   };
@@ -119,7 +125,9 @@ function step(context: Context, event: Event): Context | undefined {
       return visit({ ...context, remembered: remembered ? marked(context) : {} }, next);
     }
     case "TOGGLE": {
-      if (screen.page !== "argument") return undefined;
+      if (screen.page !== "argument") {
+        return undefined;
+      }
       const { rejected } = screen;
       const next = rejected.includes(event.premise)
         ? rejected.filter((premise) => premise !== event.premise)
@@ -132,12 +140,16 @@ function step(context: Context, event: Event): Context | undefined {
     case "TOPIC":
       break;
   }
-  if (screen.page !== "problems") return undefined;
+  if (screen.page !== "problems") {
+    return undefined;
+  }
   const remembered = marked(context);
   const problem = shownProblem(screen);
   switch (event.type) {
     case "ANSWER": {
-      if (answers[event.answer].problem !== problem) return undefined;
+      if (answers[event.answer].problem !== problem) {
+        return undefined;
+      }
       const answered = { ...screen, problem, answer: event.answer };
       return {
         ...context,
@@ -148,13 +160,12 @@ function step(context: Context, event: Event): Context | undefined {
     case "PICK":
     case "TOPIC": {
       const topic = event.type === "TOPIC" ? event.topic : screen.topic;
-      const next =
-        event.type === "PICK"
-          ? event.problem
-          : topic === "all" || problems[problem].topic === topic
-            ? problem
-            : "trolley-switch";
-      if (topic !== "all" && problems[next].topic !== topic) return undefined;
+      const stays = topic === "all" || problems[problem].topic === topic;
+      const shown = stays ? problem : "trolley-switch";
+      const next = event.type === "PICK" ? event.problem : shown;
+      if (topic !== "all" && problems[next].topic !== topic) {
+        return undefined;
+      }
       return visit(
         { ...context, remembered },
         { page: "problems", topic, problem: next, answer: remembered[next] },

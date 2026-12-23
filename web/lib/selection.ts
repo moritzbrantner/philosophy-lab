@@ -26,7 +26,9 @@ export function readSelection(
   const topic = philosophyFamilies.find((family) => family === parameters.get("topic"));
   const exhibit =
     requested ?? exhibits.find((candidate) => candidate.family === topic) ?? exhibits[0];
-  if (!exhibit) throw new Error("There are no problems to show");
+  if (!exhibit) {
+    throw new Error("There are no problems to show");
+  }
   return {
     exhibit,
     choice: requested && resolveChoice(requested, parameters.get("choice") ?? undefined)?.id,
@@ -36,9 +38,13 @@ export function readSelection(
 
 export function selectionQuery({ exhibit, choice, topic }: Selection): string {
   const parameters = new URLSearchParams();
-  if (topic) parameters.set("topic", topic);
+  if (topic) {
+    parameters.set("topic", topic);
+  }
   parameters.set("exhibit", exhibit.id);
-  if (choice) parameters.set("choice", choice);
+  if (choice) {
+    parameters.set("choice", choice);
+  }
   return `?${parameters}`;
 }
 

@@ -54,7 +54,9 @@ function LinkedProblems() {
 
   // The argument used to be a section of this page.
   useEffect(() => {
-    if (window.location.hash === "#exhibit") router.replace("/argument/");
+    if (window.location.hash === "#exhibit") {
+      router.replace("/argument/");
+    }
   }, [router]);
 
   return (
@@ -149,7 +151,9 @@ function Catalog(props: {
           onChange={(event) => {
             const id = event.currentTarget.value;
             const next = props.exhibits.find((exhibit) => exhibit.id === id);
-            if (next) props.onOpen(next);
+            if (next) {
+              props.onOpen(next);
+            }
           }}
         >
           {groups.map((group) => (

@@ -1,8 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import * as fc from "fast-check";
 
-import type { ArgumentClaim, ArgumentDefinition } from "../../lib/argument-state.ts";
 import {
+  type ArgumentClaim,
+  type ArgumentDefinition,
   conclusionSupport,
   initialAcceptance,
   togglePremise,
@@ -71,7 +72,9 @@ describe("arguments", () => {
         );
         const rejected = (id: string) => toggles.filter((toggle) => toggle === id).length % 2 === 1;
         for (const { id, role, dependsOn } of definition.claims) {
-          if (role !== "conclusion") continue;
+          if (role !== "conclusion") {
+            continue;
+          }
           const missing = dependsOn!.filter(rejected);
           expect(conclusionSupport(definition, state, id)).toEqual({
             kind: missing.length ? "unsupported" : "supported",
@@ -175,7 +178,9 @@ describe("links to a problem", () => {
           expect(parameters["exhibit"]).toBe(shown.id);
           expect(shown.options.map((option) => option.id)).toContain(choice);
         }
-        if (topic) expect(topic).toBe(shown.family);
+        if (topic) {
+          expect(topic).toBe(shown.family);
+        }
       }),
       settings,
     );
