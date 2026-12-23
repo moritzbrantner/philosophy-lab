@@ -34,7 +34,7 @@ The repository installs the shared `ui` convention module, but two broad applica
 - **UI-003 theme preference:** the current application is light-only. The classic-problems batch now provides enough reused UI surface that light/dark/system preference is a triggered follow-up rather than a speculative foundation feature.
 - **UI-004 localization:** the application is English-only. The `ChoiceExhibit` content boundary is now stable enough for an `en`, `de`, and `es` localization follow-up; keep new copy centralized so that work stays tractable.
 
-**UI-006 shareable state is no longer an exception:** the selected classic problem and answer are URL-addressable. Preserve that contract when extending durable non-sensitive interaction state.
+**UI-006 shareable state applies here:** the selected classic problem and answer are URL-addressable. Preserve that contract when extending durable non-sensitive interaction state.
 
 ## Commands
 
