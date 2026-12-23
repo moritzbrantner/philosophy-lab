@@ -1,6 +1,6 @@
+import { join } from "node:path";
 // Limits what a visitor downloads before a page works. Raise a limit only for a real new feature.
 import { gzipSync } from "node:zlib";
-import { join } from "node:path";
 
 const root = join(import.meta.dir, "../out");
 const limits: Record<string, number> = {
