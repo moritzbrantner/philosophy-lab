@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 
-import { resolveChoice, validateChoiceExhibit } from "../../web/src/choice-exhibit.ts";
-import { choiceExhibits } from "../../web/src/exhibits.ts";
+import { resolveChoice, validateChoiceExhibit } from "../../lib/choice-exhibit.ts";
+import { choiceExhibits } from "../../lib/exhibits.ts";
 
 test("resolves a selected option without inventing fallback state", () => {
   const exhibit = choiceExhibits[0];

@@ -12,7 +12,7 @@ export const identityExhibits = [
     options: [
       {
         id: "same-person",
-        label: "Yes — the same person survives",
+        label: "Yes, the same person survives",
         summary: "Psychological continuity can be what matters for personal persistence.",
         commitment:
           "Continuity of memory, character, intention, and consciousness-pattern can matter more than continuity of the same matter.",
@@ -21,7 +21,7 @@ export const identityExhibits = [
       },
       {
         id: "new-person",
-        label: "No — the original dies",
+        label: "No, the original dies",
         summary:
           "A perfect copy is still a copy; survival requires bodily or organismic continuity.",
         commitment:

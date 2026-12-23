@@ -25,6 +25,12 @@ jobs:
           bun-version: latest
           install-mode: none
 
+      - name: Run browser tests
+        working-directory: web
+        run: |
+          bunx playwright install --with-deps chromium
+          bun run test:integration
+
       - name: Detect structural validation changes
         id: structure
         shell: bash

@@ -14,7 +14,7 @@ A successful pattern may move downstream, but Philosophy Lab does not need to sh
 
 ## Current architecture
 
-The application is a static TypeScript browser site built directly by Bun. There are no runtime or application package dependencies. Exact-version developer tools are invoked through Bun so the lockfile remains small and the repository stays cheap for agents to enter.
+The site in `web/` is a static Next.js export with React, Tailwind 4 and `@moritzbrantner/ui`, the stack shared by all labs. State and content live in `web/lib/` without React. Bun installs, builds and runs the unit tests, and Playwright runs the browser tests.
 
 Two deliberately narrow reusable primitives now exist:
 
@@ -23,11 +23,11 @@ Two deliberately narrow reusable primitives now exist:
 
 ## Current exhibits
 
-`Argument anatomy` uses the classical Socrates syllogism. Visitors can accept or reject each premise and see whether the conclusion remains supported by that argument.
+The argument page uses the classical Socrates syllogism. Visitors can accept or reject each premise and see whether the conclusion remains supported by that argument.
 
 The classic-problems collection contains 18 interactive choice exhibits across free will and responsibility, ethics, knowledge and skepticism, mind and consciousness, identity and vagueness, and justice and decision theory. Named cases include Frankfurt cases, trolley variants, Gettier-style epistemic luck, the Chinese room, Mary's room, the Ship of Theseus, the sorites paradox, the prisoner's dilemma, and the veil of ignorance. Each exhibit links to a reference source.
 
-The currently selected choice exhibit and answer are URL-addressable so non-sensitive interactive state can be shared without introducing an application framework.
+The topic, problem, answer and rejected premises are in the address, so a visitor can share them.
 
 ## Infrastructure
 

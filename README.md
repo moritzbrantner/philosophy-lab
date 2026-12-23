@@ -10,12 +10,10 @@ The repository deliberately focuses on **local philosophical objects** rather th
 
 ## What is implemented
 
-The browser app currently contains two interaction families:
+- **Argument**: reject premises of a classical syllogism and see whether the conclusion remains supported by that argument.
+- **Problems**: 18 classic problems, among them free will, Frankfurt cases, trolley variants, the experience machine, the Euthyphro dilemma, the problem of evil, Gettier-style epistemic luck, brains in vats, the Chinese room, Mary's room, teletransportation, the Ship of Theseus, the sorites paradox, the prisoner's dilemma and the veil of ignorance. Each answer shows a commitment and a difficulty instead of a score.
 
-- **Argument anatomy** — toggle premises in a classical syllogism and inspect whether the displayed conclusion remains supported by that argument.
-- **18 classic philosophy problems** — choose among recognizable positions on free will, Frankfurt cases, trolley variants, the experience machine, the Euthyphro dilemma, the problem of evil, Gettier-style epistemic luck, brains in vats, the Chinese room, Mary's room, teletransportation, the Ship of Theseus, the sorites paradox, the prisoner's dilemma, the veil of ignorance, and related cases. Each answer exposes both a commitment and a pressure point instead of scoring a "correct" view.
-
-Selected problem/answer state is URL-addressable, and each named exhibit includes a reference link for further reading.
+The address holds what a visitor selected, and each problem includes a reference link for further reading.
 
 ## Design direction
 
@@ -25,6 +23,6 @@ Repeated structures may become shared primitives, but the project should not inv
 
 ## Technical direction
 
-The application is a dependency-light browser application written in TypeScript and built with Bun. Repository-owned validation is deterministic and compatible with the wider coding-agent landscape.
+The site is a static Next.js export with React, Tailwind 4 and [`@moritzbrantner/ui`](https://github.com/moritzbrantner/ui), like the other labs. Run `bun install` and `bun run dev`, and `bun run verify` for all checks.
 
 See `ROADMAP.md`, `CONTEXT.md`, and `AGENTS.md` for continuation guidance.
