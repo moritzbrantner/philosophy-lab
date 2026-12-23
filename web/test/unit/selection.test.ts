@@ -63,7 +63,7 @@ const toggled = argument.chain((definition) =>
 
 describe("arguments", () => {
   test("a conclusion is supported exactly while every premise it needs was toggled evenly", () => {
-    fc.assert(
+    return fc.assert(
       fc.property(toggled, ([definition, toggles]) => {
         const state = toggles.reduce(
           (current, id) => togglePremise(definition, current, id),
@@ -84,7 +84,7 @@ describe("arguments", () => {
   });
 
   test("toggling leaves the previous state unchanged", () => {
-    fc.assert(
+    return fc.assert(
       fc.property(argument, (definition) => {
         const before = Object.freeze(initialAcceptance(definition));
         const after = togglePremise(definition, before, "p0");
@@ -96,7 +96,7 @@ describe("arguments", () => {
   });
 
   test("a link restores the rejected premises", () => {
-    fc.assert(
+    return fc.assert(
       fc.property(toggled, ([definition, toggles]) => {
         const state = toggles.reduce(
           (current, id) => togglePremise(definition, current, id),
@@ -110,7 +110,7 @@ describe("arguments", () => {
   });
 
   test("validation accepts every valid argument and names each defect", () => {
-    fc.assert(
+    return fc.assert(
       fc.property(argument, (definition) => {
         expect(validateArgument(definition)).toEqual([]);
         const { claims } = definition;
@@ -141,7 +141,7 @@ describe("links to a problem", () => {
   const exhibit = fc.constantFrom(...choiceExhibits);
 
   test("a link restores the problem, the answer and the topic", () => {
-    fc.assert(
+    return fc.assert(
       fc.property(exhibit, fc.nat({ max: 4 }), fc.boolean(), (current, answer, withTopic) => {
         const selection = {
           exhibit: current,
@@ -163,7 +163,7 @@ describe("links to a problem", () => {
     ]);
     const value = fc.oneof(fc.constantFrom(...ids), fc.string());
     const query = fc.dictionary(fc.constantFrom("exhibit", "choice", "topic", "other"), value);
-    fc.assert(
+    return fc.assert(
       fc.property(query, (parameters) => {
         const {
           exhibit: shown,
@@ -182,7 +182,7 @@ describe("links to a problem", () => {
   });
 
   test("validation names each defect of a problem", () => {
-    fc.assert(
+    return fc.assert(
       fc.property(exhibit, (current: ChoiceExhibit) => {
         const first = current.options[0]!;
         const many = Array.from({ length: 5 }, (_, index) => ({ ...first, id: `o${index}` }));
