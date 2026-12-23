@@ -58,3 +58,11 @@ Do focused checks while iterating, then run `bun run verify` before considering 
 ## Durable context
 
 Update `CONTEXT.md` when architecture or repository boundaries change. Update `ROADMAP.md` when the near-term implementation horizon changes. Keep speculative future ideas out of agent instructions until they affect the next implementation batch.
+
+## Shared conventions
+
+`conventions.json` selects this repository's modules from
+[`coding-agent-conventions`](https://github.com/moritzbrantner/coding-agent-conventions).
+No copy is kept here: read the current rules that cover your change at the source,
+or list them with `coding-tooling conventions resolve`. This file wins where they
+conflict.
