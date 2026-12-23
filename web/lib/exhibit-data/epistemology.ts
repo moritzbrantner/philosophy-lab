@@ -11,7 +11,7 @@ export const epistemologyExhibits = [
     options: [
       {
         id: "knowledge",
-        label: "Yes — you know",
+        label: "Yes, you know",
         summary: "The belief is true and formed with ordinary justification.",
         commitment:
           "A traditional justified-true-belief style analysis can count the case as knowledge despite the unusual background luck.",
@@ -20,7 +20,7 @@ export const epistemologyExhibits = [
       },
       {
         id: "not-knowledge",
-        label: "No — luck defeats knowledge",
+        label: "No, luck defeats knowledge",
         summary:
           "Justified true belief is not enough when the belief is true only by epistemic luck.",
         commitment:

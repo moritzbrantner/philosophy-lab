@@ -1,8 +1,12 @@
 node_modules/
-dist/
 .artifacts/
 .DS_Store
 *.log
 .env
 .env.*
 !.env.example
+.next/
+web/out/
+web/test-results/
+web/playwright-report/
+*.tsbuildinfo

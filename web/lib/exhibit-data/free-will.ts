@@ -97,7 +97,7 @@ export const freeWillExhibits = [
     options: [
       {
         id: "accept",
-        label: "Yes — this threatens freedom",
+        label: "Yes, this threatens freedom",
         summary:
           "If nobody controls the past or laws, nobody controls their inevitable consequences in the needed sense.",
         commitment:
@@ -107,7 +107,7 @@ export const freeWillExhibits = [
       },
       {
         id: "reject-transfer",
-        label: "No — reject the transfer",
+        label: "No, reject the transfer",
         summary: "Lack of control over inputs need not imply lack of control over one's action.",
         commitment:
           "An agent can exercise local, reasons-responsive control even if the existence and character of that agent have prior causes.",

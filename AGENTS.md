@@ -21,25 +21,22 @@ It is intentionally narrower than `worldview-lab` and less formal than `truth-co
 ## Engineering boundaries
 
 - Browser code is TypeScript.
-- Keep the application dependency-light; add frameworks only when they solve a demonstrated problem.
+- The site uses the stack shared by all labs: Next.js static export, React, Tailwind 4 and `@moritzbrantner/ui`. Take components and theme tokens from `ui` before writing new ones.
+- Modules in `web/lib/` hold state and content. They do not import React.
 - State transitions and content contracts should be deterministic and testable without a browser where practical.
 - Accessibility is part of the exhibit contract: semantic structure, keyboard operation, visible focus, and textual state must survive presentation experiments.
 - Avoid hidden global state. Durable non-sensitive exhibit state that is meaningful to share should remain URL-addressable.
 - Prefer small modules with explicit data flow over framework-shaped abstractions.
 
-## Current UI convention exceptions
+## UI conventions
 
-The repository installs the shared `ui` convention module, but two broad application defaults remain intentionally deferred while the content model stabilizes:
-
-- **UI-003 theme preference:** the current application is light-only. The classic-problems batch now provides enough reused UI surface that light/dark/system preference is a triggered follow-up rather than a speculative foundation feature.
-- **UI-004 localization:** the application is English-only. The `ChoiceExhibit` content boundary is now stable enough for an `en`, `de`, and `es` localization follow-up; keep new copy centralized so that work stays tractable.
-
-**UI-006 shareable state applies here:** the selected classic problem and answer are URL-addressable. Preserve that contract when extending durable non-sensitive interaction state.
+- **UI-004 localization** is still open: the site is English only. Keep new copy in `web/lib/exhibit-data/` so that `en`, `de` and `es` stay tractable.
+- **UI-006 shareable state** applies: the topic, the problem, the answer and the rejected premises are in the address. `web/lib/selection.ts` owns that format. Old links must keep working.
 
 ## Commands
 
 ```bash
-bun web/index.html --console
+bun run dev
 bun run format:check
 bun run lint
 bun run typecheck
@@ -54,6 +51,8 @@ bun run verify
 The repository owns its validation capabilities in `.coding-tooling.json`. GitHub Actions prepares the pinned repository environment, verifies the environment fingerprint, checks conformance and deterministic findings, and then runs the `fast` tier through the SHA-pinned `coding-tooling` action.
 
 Do focused checks while iterating, then run `bun run verify` before considering a change complete.
+
+`test:unit` includes property tests with a fixed seed. `test:integration` runs Playwright on a built site, including journeys that `web/test/journeys/` plans from a state machine of the site. Update that model by hand when a page changes; it must not import from the site. `build` fails when a page downloads more than the limits in `web/scripts/check-size.ts`.
 
 ## Durable context
 

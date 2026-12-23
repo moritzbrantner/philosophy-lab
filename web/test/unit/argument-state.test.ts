@@ -5,8 +5,8 @@ import {
   initialAcceptance,
   togglePremise,
   validateArgument,
-} from "../../web/src/argument-state.ts";
-import { argumentAnatomy } from "../../web/src/exhibits.ts";
+} from "../../lib/argument-state.ts";
+import { argumentAnatomy } from "../../lib/exhibits.ts";
 
 describe("argument state", () => {
   test("starts with every premise accepted", () => {

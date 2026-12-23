@@ -11,7 +11,7 @@ export const mindExhibits = [
     options: [
       {
         id: "no-understanding",
-        label: "No — syntax is not understanding",
+        label: "No, syntax is not understanding",
         summary: "Correct formal symbol manipulation can occur without grasping meaning.",
         commitment:
           "Running the right program is not by itself sufficient for semantic understanding or mentality.",
@@ -20,7 +20,7 @@ export const mindExhibits = [
       },
       {
         id: "system-understands",
-        label: "Yes — the system can understand",
+        label: "Yes, the system can understand",
         summary:
           "Understanding belongs to the organized system, not necessarily to the rule-following individual component.",
         commitment:
@@ -54,7 +54,7 @@ export const mindExhibits = [
     options: [
       {
         id: "new-fact",
-        label: "Yes — she learns a new fact",
+        label: "Yes, she learns a new fact",
         summary: "Knowing every physical fact did not include knowing what red experience is like.",
         commitment:
           "The knowledge argument pressures physicalism by suggesting phenomenal facts exceed complete physical information.",
@@ -63,7 +63,7 @@ export const mindExhibits = [
       },
       {
         id: "new-ability",
-        label: "No new fact — a new ability",
+        label: "No new fact, but a new ability",
         summary:
           "Mary gains abilities such as recognizing, imagining, or remembering red without learning a nonphysical fact.",
         commitment:
@@ -83,7 +83,7 @@ export const mindExhibits = [
       },
     ],
     reference: {
-      label: "Stanford Encyclopedia of Philosophy: Qualia — The Knowledge Argument",
+      label: "Stanford Encyclopedia of Philosophy: Qualia: The Knowledge Argument",
       url: "https://plato.stanford.edu/entries/qualia-knowledge/",
     },
   },

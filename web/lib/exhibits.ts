@@ -1,4 +1,5 @@
 import type { ArgumentDefinition } from "./argument-state.ts";
+import type { ChoiceExhibit } from "./choice-exhibit.ts";
 import { epistemologyExhibits } from "./exhibit-data/epistemology.ts";
 import { ethicsExhibits } from "./exhibit-data/ethics.ts";
 import { freeWillExhibits } from "./exhibit-data/free-will.ts";
@@ -33,11 +34,11 @@ export const argumentAnatomy: ArgumentDefinition = {
   ],
 };
 
-export const choiceExhibits = [
+export const choiceExhibits: readonly ChoiceExhibit[] = [
   ...freeWillExhibits,
   ...ethicsExhibits,
   ...epistemologyExhibits,
   ...mindExhibits,
   ...identityExhibits,
   ...justiceExhibits,
-] as const;
+];

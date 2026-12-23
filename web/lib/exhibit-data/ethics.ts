@@ -98,7 +98,7 @@ export const ethicsExhibits = [
     options: [
       {
         id: "never-kill",
-        label: "No — do not kill",
+        label: "No, do not kill",
         summary:
           "A person may not be intentionally killed and used merely as a resource for others.",
         commitment:
@@ -107,7 +107,7 @@ export const ethicsExhibits = [
       },
       {
         id: "save-five",
-        label: "Yes — save the five",
+        label: "Yes, save the five",
         summary: "If all else truly is equal, five lives count more than one.",
         commitment:
           "Consequences can override ordinary constraints when the welfare difference is sufficiently large and certain.",
