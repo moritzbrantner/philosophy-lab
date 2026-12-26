@@ -8,6 +8,7 @@ import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
 import type { Ref } from "react";
 
 import { type ChoiceExhibit, resolveChoice } from "@/lib/choice-exhibit.ts";
+import { termsOf } from "@/lib/exhibit-data/terms.ts";
 import { type Selection, selectionQuery } from "@/lib/selection.ts";
 
 import { ProblemLink } from "./problem-link";
@@ -24,6 +25,7 @@ export function Problem(props: {
 }) {
   const { exhibit } = props;
   const chosen = resolveChoice(exhibit, props.choice);
+  const terms = termsOf(exhibit);
   return (
     <Surface aria-label={exhibit.title}>
       <SurfaceContent className="grid gap-6 p-5 sm:p-8">
@@ -37,6 +39,21 @@ export function Problem(props: {
             {exhibit.title}
           </h2>
           <p className="font-serif leading-8">{exhibit.setup}</p>
+          {terms.length > 0 ? (
+            <details key={exhibit.id} className="text-base">
+              <summary className="cursor-pointer rounded-md py-2 text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
+                Terms used here: {terms.map((term) => term.name).join(", ")}
+              </summary>
+              <dl className="grid gap-3 border-l pt-1 pl-4">
+                {terms.map((term) => (
+                  <div key={term.name}>
+                    <dt className="font-medium first-letter:uppercase">{term.name}</dt>
+                    <dd className="font-serif leading-7">{term.meaning}</dd>
+                  </div>
+                ))}
+              </dl>
+            </details>
+          ) : null}
         </div>
         <div className="grid gap-3">
           <h3 id="question" className="max-w-prose text-lg font-medium text-balance">
