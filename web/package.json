@@ -17,7 +17,7 @@
     "verify": "bun run format:check && bun run lint && bun run typecheck && bun run test:unit && bun run build && bun run test:integration"
   },
   "dependencies": {
-    "@moritzbrantner/ui": "github:moritzbrantner/ui#ffad83b4d7a59952475796379dd0484b18893710",
+    "@moritzbrantner/ui": "github:moritzbrantner/ui#5552239f1ee426f9ab40bb9e810a05c4bda43c3a",
     "lucide-react": "^1.7.0",
     "next": "16.5.3",
     "react": "19.3.1",
