@@ -5,18 +5,20 @@ import {
   type State,
   addressOf,
   answers,
-  marked,
   nameOf,
   premises,
   problems,
   screenOf,
+  shownAnswer,
   shownProblem,
   topics,
 } from "../journeys/model.ts";
 import { after, planJourneys, start } from "../journeys/plan.ts";
 
 const { journeys } = planJourneys();
+/** A narrow screen has two selects instead of the topic buttons and the list. */
 const picker = (page: Page) => page.getByRole("combobox", { name: "Problem" });
+const topicPicker = (page: Page) => page.getByRole("combobox", { name: "Topic" });
 
 async function act(page: Page, event: Event) {
   switch (event.type) {
@@ -33,9 +35,12 @@ async function act(page: Page, event: Event) {
         .getByRole("button", { name: problems[event.problem].title })
         .click();
     case "TOPIC":
+      if (await topicPicker(page).isVisible()) {
+        return topicPicker(page).selectOption({ label: topics[event.topic] });
+      }
       return page.getByRole("button", { name: topics[event.topic], exact: true }).click();
     case "ANSWER":
-      return page.getByRole("button", { name: answers[event.answer].label }).click();
+      return page.getByRole("radio", { name: answers[event.answer].label, exact: true }).click();
     case "TOGGLE":
       return page.getByRole("switch", { name: premises[event.premise] }).click();
     case "BACK":
@@ -67,16 +72,19 @@ async function expectState(page: Page, state: State) {
   const problem = main.getByRole("region", { name: problems[shownProblem(screen)].title });
   await expect(problem).toBeVisible();
   await expect(
-    main.getByRole("group", { name: "Topic" }).locator('[aria-pressed="true"]'),
+    (await topicPicker(page).isVisible())
+      ? topicPicker(page).locator("option:checked")
+      : main.getByRole("group", { name: "Topic" }).locator('[aria-pressed="true"]'),
   ).toHaveText(topics[screen.topic]);
-  const pressed = problem.locator('[aria-pressed="true"]');
-  if (screen.answer) {
-    await expect(pressed).toContainText(answers[screen.answer].label);
+  const checked = problem.getByRole("radio", { checked: true });
+  const answer = shownAnswer(state.context, screen);
+  if (answer) {
+    await expect(checked).toHaveAccessibleName(answers[answer].label);
     await expect(problem.getByRole("status")).toContainText("What this commits you to");
   } else {
-    await expect(pressed).toHaveCount(0);
+    await expect(checked).toHaveCount(0);
   }
-  const visible = Object.keys(marked(state.context)).filter(
+  const visible = Object.keys(state.context.remembered).filter(
     (id) => screen.topic === "all" || problems[id as keyof typeof problems].topic === screen.topic,
   );
   await expect(

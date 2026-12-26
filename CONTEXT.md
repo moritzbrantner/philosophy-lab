@@ -27,7 +27,7 @@ The argument page uses the classical Socrates syllogism. Visitors can accept or 
 
 The classic-problems collection contains 18 interactive choice exhibits across free will and responsibility, ethics, knowledge and skepticism, mind and consciousness, identity and vagueness, and justice and decision theory. Named cases include Frankfurt cases, trolley variants, Gettier-style epistemic luck, the Chinese room, Mary's room, the Ship of Theseus, the sorites paradox, the prisoner's dilemma, and the veil of ignorance. Each exhibit links to a reference source.
 
-The topic, problem, answer and rejected premises are in the address, so a visitor can share them.
+The topic, problem, answer and rejected premises are in the address, so a visitor can share them. The last answer to each problem is also kept in the browser's local storage (`web/lib/answers.ts`), where the visitor sees all of them in one list and can clear them. The list does not judge whether the answers fit together, because the content does not say so.
 
 ## Infrastructure
 
