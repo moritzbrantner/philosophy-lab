@@ -1,4 +1,4 @@
-import { showcaseThemeScript } from "@moritzbrantner/ui/server";
+import { labCatalog, showcaseMetadata, showcaseThemeScript } from "@moritzbrantner/ui/server";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
@@ -6,9 +6,7 @@ import { SiteFrame } from "../components/site-frame";
 
 import "./globals.css";
 
-export const metadata: Metadata = {
-  title: { default: "Philosophy Lab", template: "%s | Philosophy Lab" },
-};
+export const metadata: Metadata = showcaseMetadata(labCatalog, "philosophy-lab");
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

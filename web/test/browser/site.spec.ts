@@ -64,6 +64,21 @@ test("answering works with the keyboard and changes little of the page", async (
   ).toBe(4);
 });
 
+test("each page names itself and the lab and has an icon and a preview image", async ({ page }) => {
+  for (const [path, title] of [
+    ["./", "Classic problems · Philosophy Lab"],
+    ["./argument/", "What an argument supports · Philosophy Lab"],
+  ] as const) {
+    await page.goto(path);
+    await expect(page).toHaveTitle(title);
+    await expect(page.locator('link[rel="icon"]')).toHaveCount(1);
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+      "content",
+      /philosophy-lab\.png$/,
+    );
+  }
+});
+
 test("the page links to the other labs", async ({ page }) => {
   await page.goto("./");
   await expect(
