@@ -82,13 +82,20 @@ const depth = 3;
 
 const current = ({ history, at }: Context) => history[at]!;
 
-/** Answers with a mark in the list: earlier ones and the one on the screen. */
-export function marked(context: Context): Remembered {
+/** The browser keeps the last answer of each problem that was on the screen. */
+function remember(context: Context): Context {
   const screen = current(context);
   return screen.page === "problems" && screen.answer
-    ? { ...context.remembered, [shownProblem(screen)]: screen.answer }
-    : context.remembered;
+    ? {
+        ...context,
+        remembered: { ...context.remembered, [shownProblem(screen)]: screen.answer },
+      }
+    : context;
 }
+
+/** The answer on the screen. An address without one shows the answer given before. */
+export const shownAnswer = ({ remembered }: Context, screen: Screen & { page: "problems" }) =>
+  screen.answer ?? remembered[shownProblem(screen)];
 
 function visit(context: Context, screen: Screen): Context {
   if (addressOf(screen) === addressOf(current(context))) {
@@ -100,30 +107,22 @@ function visit(context: Context, screen: Screen): Context {
 
 function step(context: Context, event: Event): Context | undefined {
   const screen = current(context);
-  /** Leaving the page forgets earlier answers. The address still holds its own. */
-  const go = (at: number): Context | undefined => {
-    const next = context.history[at];
-    if (!next) {
-      return undefined;
-    }
-    const remembered = next.page === screen.page ? marked(context) : {};
-    return { ...context, at, remembered: next.page === "problems" ? remembered : {} };
-  };
+  const go = (at: number): Context | undefined =>
+    context.history[at] && remember({ ...context, at });
   switch (event.type) {
     case "BACK":
       return go(context.at - 1);
     case "FORWARD":
       return go(context.at + 1);
     case "RELOAD":
-      return { ...context, remembered: {} };
-    case "OPEN": {
-      const remembered = screen.page === "problems" && event.page === "problems";
-      const next: Screen =
+      return context;
+    case "OPEN":
+      return visit(
+        context,
         event.page === "problems"
           ? { page: "problems", topic: "all" }
-          : { page: "argument", rejected: [] };
-      return visit({ ...context, remembered: remembered ? marked(context) : {} }, next);
-    }
+          : { page: "argument", rejected: [] },
+      );
     case "TOGGLE": {
       if (screen.page !== "argument") {
         return undefined;
@@ -143,19 +142,17 @@ function step(context: Context, event: Event): Context | undefined {
   if (screen.page !== "problems") {
     return undefined;
   }
-  const remembered = marked(context);
   const problem = shownProblem(screen);
   switch (event.type) {
     case "ANSWER": {
       if (answers[event.answer].problem !== problem) {
         return undefined;
       }
+      if (shownAnswer(context, screen) === event.answer) {
+        return context;
+      }
       const answered = { ...screen, problem, answer: event.answer };
-      return {
-        ...context,
-        history: context.history.with(context.at, answered),
-        remembered: { ...remembered, [problem]: event.answer },
-      };
+      return remember({ ...context, history: context.history.with(context.at, answered) });
     }
     case "PICK":
     case "TOPIC": {
@@ -166,10 +163,12 @@ function step(context: Context, event: Event): Context | undefined {
       if (topic !== "all" && problems[next].topic !== topic) {
         return undefined;
       }
-      return visit(
-        { ...context, remembered },
-        { page: "problems", topic, problem: next, answer: remembered[next] },
-      );
+      return visit(context, {
+        page: "problems",
+        topic,
+        problem: next,
+        answer: context.remembered[next],
+      });
     }
   }
 }

@@ -10,6 +10,7 @@ import {
 } from "@moritzbrantner/ui/components/labs/logical-argument";
 import { Switch } from "@moritzbrantner/ui/components/stable/switch";
 import { PageContent, PageDescription, PageHeader, PageTitle } from "@moritzbrantner/ui/shell";
+import { CheckIcon, UnlinkIcon } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 
@@ -51,6 +52,7 @@ function ArgumentView(props: {
   onChange(accepted: AcceptanceState): void;
 }) {
   const support = conclusionSupport(argumentAnatomy, props.accepted, conclusion.id);
+  const supported = support.kind === "supported";
   const missing = support.missingPremiseIds.map(
     (id) => premises.find((premise) => premise.id === id)?.label ?? id,
   );
@@ -60,7 +62,8 @@ function ArgumentView(props: {
         <div>
           <PageTitle>What an argument supports</PageTitle>
           <PageDescription>
-            Reject a premise. Does the argument still support its conclusion?
+            Premises are the reasons an argument gives for its conclusion. Reject one and see
+            whether the argument still supports the conclusion.
           </PageDescription>
         </div>
       </PageHeader>
@@ -68,10 +71,22 @@ function ArgumentView(props: {
         <LogicalArgumentBody>
           <LogicalArgumentPremiseList>
             {premises.map((premise) => (
-              <LogicalArgumentPremise key={premise.id} label={premise.label}>
-                <span className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                  <span className="font-serif text-xl">{premise.text}</span>
-                  <span className="flex shrink-0 items-center gap-2 text-sm">
+              <LogicalArgumentPremise
+                key={premise.id}
+                label={premise.label}
+                className={props.accepted[premise.id] ? undefined : "border-dashed"}
+              >
+                <span className="flex flex-wrap items-center justify-between gap-x-4">
+                  <span
+                    className={
+                      props.accepted[premise.id]
+                        ? "font-serif text-xl"
+                        : "font-serif text-xl text-muted-foreground line-through"
+                    }
+                  >
+                    {premise.text}
+                  </span>
+                  <label className="flex min-h-10 shrink-0 cursor-pointer items-center gap-2 text-base">
                     <span aria-hidden="true">
                       {props.accepted[premise.id] ? "Accepted" : "Rejected"}
                     </span>
@@ -82,25 +97,38 @@ function ArgumentView(props: {
                         props.onChange(togglePremise(argumentAnatomy, props.accepted, premise.id))
                       }
                     />
-                  </span>
+                  </label>
                 </span>
               </LogicalArgumentPremise>
             ))}
           </LogicalArgumentPremiseList>
           <LogicalArgumentInference>Therefore</LogicalArgumentInference>
-          <LogicalArgumentConclusion label={conclusion.label}>
-            <span className="font-serif text-xl">{conclusion.text}</span>
+          <LogicalArgumentConclusion
+            label={conclusion.label}
+            className={supported ? undefined : "border-dashed bg-background"}
+          >
+            <span className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+              <span className="font-serif text-xl">{conclusion.text}</span>
+              <span className="flex min-h-10 shrink-0 items-center gap-2 text-base">
+                {supported ? (
+                  <CheckIcon aria-hidden="true" className="size-5 text-primary" />
+                ) : (
+                  <UnlinkIcon aria-hidden="true" className="size-5" />
+                )}
+                {supported ? "Supported" : "Not supported"}
+              </span>
+            </span>
           </LogicalArgumentConclusion>
         </LogicalArgumentBody>
       </LogicalArgument>
-      <div role="status" className="grid max-w-3xl gap-1" data-support={support.kind}>
+      <div role="status" className="grid max-w-prose gap-1 text-lg" data-support={support.kind}>
         <p className="font-medium">
-          {support.kind === "supported"
+          {supported
             ? "These premises support the conclusion."
             : "This argument no longer supports the conclusion."}
         </p>
         <p className="text-muted-foreground">
-          {support.kind === "supported"
+          {supported
             ? "That says nothing about whether the premises are true."
             : `${missing.join(" and ")} ${missing.length === 1 ? "is" : "are"} rejected. The conclusion may still be true for another reason.`}
         </p>
