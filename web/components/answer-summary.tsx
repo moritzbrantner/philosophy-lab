@@ -13,9 +13,12 @@ import { ProblemLink } from "./problem-link";
 /** Every answer beside its commitment. It does not judge whether they fit together. */
 export function AnswerSummary(props: {
   answers: Answers;
-  onOpen(exhibit: ChoiceExhibit): void;
-  onClear(): void;
+  /** Undefined while the page cannot change in place: the links then load their address. */
+  onOpen: ((exhibit: ChoiceExhibit) => void) | undefined;
+  /** Undefined while nothing could keep the change: the button is then disabled. */
+  onClear: (() => void) | undefined;
 }) {
+  const { onOpen, onClear } = props;
   const heading = useRef<HTMLHeadingElement>(null);
   const answered = choiceExhibits.flatMap((exhibit) => {
     const answer = resolveChoice(exhibit, props.answers[exhibit.id]);
@@ -38,10 +41,14 @@ export function AnswerSummary(props: {
             <Button
               variant="outline"
               className="min-h-10"
-              onClick={() => {
-                props.onClear();
-                heading.current?.focus();
-              }}
+              disabled={!onClear}
+              onClick={
+                onClear &&
+                (() => {
+                  onClear();
+                  heading.current?.focus();
+                })
+              }
             >
               Clear my answers
             </Button>
@@ -58,7 +65,7 @@ export function AnswerSummary(props: {
               <li key={exhibit.id} className="grid content-start gap-1">
                 <ProblemLink
                   selection={{ exhibit, choice: answer.id, topic: undefined }}
-                  onOpen={() => props.onOpen(exhibit)}
+                  onOpen={onOpen && (() => onOpen(exhibit))}
                   className="w-fit py-1 text-muted-foreground underline underline-offset-4 hover:text-foreground"
                 >
                   {exhibit.title}

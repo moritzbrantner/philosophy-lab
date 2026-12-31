@@ -43,6 +43,33 @@ test("an old link to the argument opens its page", async ({ page }) => {
   await expect(page).toHaveURL(/\/philosophy-lab\/argument\/$/);
 });
 
+const [firstProblem] = choiceExhibits;
+const firstAnswer = firstProblem!.options[0]!;
+const early = [
+  ["./", "radio", firstAnswer.label, `?exhibit=${firstProblem!.id}&choice=${firstAnswer.id}`],
+  ["argument/", "switch", "Accept Premise 1: All humans are mortal.", "?rejected=p1"],
+] as const;
+for (const [address, role, name, query] of early) {
+  test(`a choice made before the scripts arrive is kept: ${role}`, async ({ page }) => {
+    // As on a slow connection, the page is only its HTML until its scripts are let through.
+    let deliver = () => {};
+    const late = new Promise<void>((resolve) => (deliver = resolve));
+    await page.route(/\.js$/, async (route) => {
+      await late;
+      await route.continue();
+    });
+    await page.goto(address, { waitUntil: "commit" });
+    const control = page.getByRole("main").getByRole(role, { name, exact: true });
+    // The visitor chooses at once. The control may make them wait for the scripts, but not forget.
+    const chosen = control.click();
+    await Promise.race([chosen, expect(control).toBeDisabled()]);
+    deliver();
+    await chosen;
+    await expect(page).toHaveURL((url) => url.search === query);
+    await expect(control).toHaveAttribute("aria-checked", String(role === "radio"));
+  });
+}
+
 test("answering works with the keyboard and changes little of the page", async ({ page }) => {
   await page.goto("./?exhibit=trolley-switch&choice=pull");
   const status = page.getByRole("status", { name: "Your answer" });

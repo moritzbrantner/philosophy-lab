@@ -20,8 +20,10 @@ export function Problem(props: {
   previous: Selection | undefined;
   next: Selection | undefined;
   heading: Ref<HTMLHeadingElement>;
-  onChoose(option: string): void;
-  onStep(selection: Selection): void;
+  /** Undefined while nothing could keep an answer: the answers and the copy button are disabled. */
+  onChoose: ((option: string) => void) | undefined;
+  /** Undefined while the page cannot change in place: the links then load their address. */
+  onStep: ((selection: Selection) => void) | undefined;
 }) {
   const { exhibit } = props;
   const chosen = resolveChoice(exhibit, props.choice);
@@ -63,6 +65,7 @@ export function Problem(props: {
             aria-labelledby="question"
             className="gap-3"
             value={props.choice ?? ""}
+            disabled={!props.onChoose}
             onValueChange={props.onChoose}
           >
             {exhibit.options.map((option) => (
@@ -137,6 +140,7 @@ export function Problem(props: {
           </p>
           <CopyButton
             className="min-h-10"
+            disabled={!props.onChoose}
             value={selectionQuery({ exhibit, choice: undefined, topic: undefined })}
             idleLabel="Copy link to this problem"
             copiedLabel="Link copied"
@@ -171,13 +175,14 @@ function Consequence({ term, children }: { term: string; children: string }) {
 function Step(props: {
   selection: Selection;
   direction: "Previous" | "Next";
-  onStep(selection: Selection): void;
+  onStep: ((selection: Selection) => void) | undefined;
 }) {
+  const { onStep } = props;
   const next = props.direction === "Next";
   return (
     <ProblemLink
       selection={props.selection}
-      onOpen={() => props.onStep(props.selection)}
+      onOpen={onStep && (() => onStep(props.selection))}
       className={buttonVariants({
         variant: "outline",
         className: `h-auto min-h-10 max-w-full whitespace-normal py-2 ${next ? "sm:col-start-2 sm:justify-self-end" : "sm:justify-self-start"}`,
