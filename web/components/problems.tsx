@@ -38,7 +38,10 @@ type Change = (next: Selection, mode: "push" | "replace") => void;
 const exhibitsOf = (topic: Topic) =>
   topic ? choiceExhibits.filter((exhibit) => exhibit.family === topic) : choiceExhibits;
 
-/** The prerendered page shows the first problem. The link decides once the browser takes over. */
+/**
+ * The prerendered page shows the first problem. The link decides once the browser takes over.
+ * Until then nothing keeps a choice, so the prerendered page gets no way to take one.
+ */
 export function Problems() {
   return (
     <Suspense
@@ -46,7 +49,7 @@ export function Problems() {
         <ProblemView
           selection={readSelection(new URLSearchParams(), choiceExhibits)}
           stored={noAnswers}
-          onChange={() => {}}
+          onChange={undefined}
         />
       }
     >
@@ -85,7 +88,13 @@ function LinkedProblems() {
   );
 }
 
-function ProblemView(props: { selection: Selection; stored: Answers; onChange: Change }) {
+function ProblemView(props: {
+  selection: Selection;
+  stored: Answers;
+  /** Undefined while nothing could keep a choice: the controls are then disabled. */
+  onChange: Change | undefined;
+}) {
+  const { onChange } = props;
   const { exhibit, topic } = props.selection;
   const choice = props.selection.choice ?? props.stored[exhibit.id];
   const answers = choice ? { ...props.stored, [exhibit.id]: choice } : props.stored;
@@ -103,12 +112,16 @@ function ProblemView(props: { selection: Selection; stored: Answers; onChange: C
   const index = visible.indexOf(exhibit);
   const select = (next: ChoiceExhibit | undefined, nextTopic: Topic) =>
     next && { exhibit: next, choice: answers[next.id], topic: nextTopic };
-  const open = (next: ChoiceExhibit, nextTopic: Topic) =>
-    props.onChange({ exhibit: next, choice: answers[next.id], topic: nextTopic }, "push");
-  const showTopic = (nextTopic: Topic) => {
-    const stays = !nextTopic || exhibit.family === nextTopic;
-    open(stays ? exhibit : (exhibitsOf(nextTopic)[0] ?? exhibit), nextTopic);
-  };
+  const open =
+    onChange &&
+    ((next: ChoiceExhibit, nextTopic: Topic) =>
+      onChange({ exhibit: next, choice: answers[next.id], topic: nextTopic }, "push"));
+  const showTopic =
+    open &&
+    ((nextTopic: Topic) => {
+      const stays = !nextTopic || exhibit.family === nextTopic;
+      open(stays ? exhibit : (exhibitsOf(nextTopic)[0] ?? exhibit), nextTopic);
+    });
 
   return (
     <PageContent>
@@ -127,7 +140,8 @@ function ProblemView(props: { selection: Selection; stored: Answers; onChange: C
             size="sm"
             variant={family === topic ? "default" : "outline"}
             aria-pressed={family === topic}
-            onClick={() => showTopic(family)}
+            disabled={!showTopic}
+            onClick={showTopic && (() => showTopic(family))}
           >
             {topicLabel(family)}
           </Button>
@@ -140,7 +154,7 @@ function ProblemView(props: { selection: Selection; stored: Answers; onChange: C
           current={exhibit}
           answers={answers}
           onTopic={showTopic}
-          onOpen={(next) => open(next, topic)}
+          onOpen={open && ((next) => open(next, topic))}
         />
         <div className="grid min-w-0 gap-6">
           <Problem
@@ -154,28 +168,39 @@ function ProblemView(props: { selection: Selection; stored: Answers; onChange: C
             previous={select(visible[index - 1], topic)}
             next={select(visible[index + 1], topic)}
             heading={heading}
-            onChoose={(option) => props.onChange({ exhibit, choice: option, topic }, "replace")}
-            onStep={(next) => {
-              goToHeading.current = true;
-              props.onChange(next, "push");
-            }}
+            onChoose={
+              onChange && ((option) => onChange({ exhibit, choice: option, topic }, "replace"))
+            }
+            onStep={
+              onChange &&
+              ((next) => {
+                goToHeading.current = true;
+                onChange(next, "push");
+              })
+            }
           />
           <AnswerSummary
             answers={answers}
-            onOpen={(next) => {
-              if (next === exhibit) {
-                heading.current?.focus();
-                return;
-              }
-              goToHeading.current = true;
-              open(next, undefined);
-            }}
-            onClear={() => {
-              forgetAnswers();
-              if (props.selection.choice) {
-                props.onChange({ exhibit, choice: undefined, topic }, "replace");
-              }
-            }}
+            onOpen={
+              open &&
+              ((next) => {
+                if (next === exhibit) {
+                  heading.current?.focus();
+                  return;
+                }
+                goToHeading.current = true;
+                open(next, undefined);
+              })
+            }
+            onClear={
+              onChange &&
+              (() => {
+                forgetAnswers();
+                if (props.selection.choice) {
+                  onChange({ exhibit, choice: undefined, topic }, "replace");
+                }
+              })
+            }
           />
         </div>
       </div>
@@ -192,9 +217,11 @@ function Catalog(props: {
   topic: Topic;
   current: ChoiceExhibit;
   answers: Answers;
-  onTopic(topic: Topic): void;
-  onOpen(exhibit: ChoiceExhibit): void;
+  /** Both are undefined while nothing could keep a choice: the lists and buttons are disabled. */
+  onTopic: ((topic: Topic) => void) | undefined;
+  onOpen: ((exhibit: ChoiceExhibit) => void) | undefined;
 }) {
+  const { onTopic, onOpen } = props;
   const groups = philosophyFamilies
     .map((family) => ({
       family,
@@ -210,10 +237,14 @@ function Catalog(props: {
           <NativeSelect
             className="w-full"
             value={props.topic ?? "all"}
-            onChange={(event) => {
-              const id = event.currentTarget.value;
-              props.onTopic(philosophyFamilies.find((family) => family === id));
-            }}
+            disabled={!onTopic}
+            onChange={
+              onTopic &&
+              ((event) => {
+                const id = event.currentTarget.value;
+                onTopic(philosophyFamilies.find((family) => family === id));
+              })
+            }
           >
             {[undefined, ...philosophyFamilies].map((family) => (
               <NativeSelectOption key={family ?? "all"} value={family ?? "all"}>
@@ -227,13 +258,17 @@ function Catalog(props: {
           <NativeSelect
             className="w-full"
             value={props.current.id}
-            onChange={(event) => {
-              const id = event.currentTarget.value;
-              const next = props.exhibits.find((exhibit) => exhibit.id === id);
-              if (next) {
-                props.onOpen(next);
-              }
-            }}
+            disabled={!onOpen}
+            onChange={
+              onOpen &&
+              ((event) => {
+                const id = event.currentTarget.value;
+                const next = props.exhibits.find((exhibit) => exhibit.id === id);
+                if (next) {
+                  onOpen(next);
+                }
+              })
+            }
           >
             {groups.map((group) => (
               <NativeSelectOptGroup key={group.family} label={familyLabels[group.family]}>
@@ -261,8 +296,9 @@ function Catalog(props: {
                     type="button"
                     title={exhibit.question}
                     aria-current={exhibit === props.current ? "true" : undefined}
-                    className="flex w-full items-center justify-between gap-2 rounded-md px-3 py-1 text-left text-sm hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring aria-[current]:bg-muted aria-[current]:font-medium"
-                    onClick={() => props.onOpen(exhibit)}
+                    className="flex w-full items-center justify-between gap-2 rounded-md px-3 py-1 text-left text-sm hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 aria-[current]:bg-muted aria-[current]:font-medium"
+                    disabled={!onOpen}
+                    onClick={onOpen && (() => onOpen(exhibit))}
                   >
                     {exhibit.title}
                     {props.answers[exhibit.id] ? (

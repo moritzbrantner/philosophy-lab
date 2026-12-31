@@ -28,9 +28,10 @@ const premises = argumentAnatomy.claims.filter((claim) => claim.role === "premis
 const conclusion = argumentAnatomy.claims.find((claim) => claim.role === "conclusion")!;
 
 export function ArgumentExhibit() {
+  // The exported page is the fallback. Nothing keeps a choice there, so it gets no way to take one.
   return (
     <Suspense
-      fallback={<ArgumentView accepted={initialAcceptance(argumentAnatomy)} onChange={() => {}} />}
+      fallback={<ArgumentView accepted={initialAcceptance(argumentAnatomy)} onChange={undefined} />}
     >
       <LinkedArgument />
     </Suspense>
@@ -49,8 +50,10 @@ function LinkedArgument() {
 
 function ArgumentView(props: {
   accepted: AcceptanceState;
-  onChange(accepted: AcceptanceState): void;
+  /** Undefined while nothing could keep a choice: the switches are then disabled. */
+  onChange: ((accepted: AcceptanceState) => void) | undefined;
 }) {
+  const { onChange } = props;
   const support = conclusionSupport(argumentAnatomy, props.accepted, conclusion.id);
   const supported = support.kind === "supported";
   const missing = support.missingPremiseIds.map(
@@ -93,8 +96,10 @@ function ArgumentView(props: {
                     <Switch
                       aria-label={`Accept ${premise.label}: ${premise.text}`}
                       checked={props.accepted[premise.id] === true}
-                      onCheckedChange={() =>
-                        props.onChange(togglePremise(argumentAnatomy, props.accepted, premise.id))
+                      disabled={!onChange}
+                      onCheckedChange={
+                        onChange &&
+                        (() => onChange(togglePremise(argumentAnatomy, props.accepted, premise.id)))
                       }
                     />
                   </label>
